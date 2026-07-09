@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Availability Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1>Team Availability</h1>
+            <p>Track your team's real-time status</p>
+        </header>
+
+        <div class="controls-section">
+            <input type="text" id="searchInput" placeholder="Search by name or role...">
+            <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="available">Available</button>
+                <button class="filter-btn" data-filter="unavailable">Unavailable</button>
+            </div>
+            <button id="addMemberBtn" class="primary-btn">+ Add Member</button>
+        </div>
+
+        <div class="user-grid" id="userGrid">
+            {% for user in users %}
+            <div class="user-card" data-user-id="{{ user.id }}">
+                <div class="user-info">
+                    <div class="avatar">{{ user.name[0]|upper }}</div>
+                    <div class="details">
+                        <h2>{{ user.name }}</h2>
+                        <p class="role">{{ user.role }}</p>
+                        <p class="last-updated">
+                            <small>Updated: <span class="time-text">{{ user.last_updated.strftime('%I:%M %p') if user.last_updated else 'Never' }}</span></small>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="status-container">
+                    <span class="status-text {{ 'available' if user.is_available else 'unavailable' }}">
+                        {{ 'Available' if user.is_available else 'Unavailable' }}
+                    </span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="availability-toggle" data-user-id="{{ user.id }}" 
+                               {% if user.is_available %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Modal for adding new member -->
+    <div id="addMemberModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModalBtn">&times;</button>
+            <h2>Add New Team Member</h2>
+            <form id="addMemberForm">
+                <div class="form-group">
+                    <label for="memberName">Name</label>
+                    <input type="text" id="memberName" required placeholder="e.g. Jane Doe">
+                </div>
+                <div class="form-group">
+                    <label for="memberRole">Role</label>
+                    <input type="text" id="memberRole" required placeholder="e.g. UX Designer">
+                </div>
+                <div class="form-group toggle-group">
+                    <label for="memberAvailable">Initial Availability</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="memberAvailable">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <button type="submit" class="primary-btn submit-btn">Add Member</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
